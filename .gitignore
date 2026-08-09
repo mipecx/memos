@@ -1,0 +1,20 @@
+# Secrets
+.env
+.env.local
+
+# OS
+.DS_Store
+
+# Logs
+debug.log
+*.log
+
+# Go
+/bin/
+*.exe
+*.test
+coverage.*
+
+# Editor/IDE
+.idea/
+.vscode/

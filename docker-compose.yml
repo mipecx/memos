@@ -1,0 +1,39 @@
+services:
+  bot:
+    build: .
+    container_name: memo_bot
+    depends_on:
+      - postgres
+      - tei
+    environment:
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_NAME=${DB_NAME}
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY}
+      - MAINTENANCE_HOUR=${MAINTENANCE_HOUR:-7}
+      - MAINTENANCE_MINUTE=${MAINTENANCE_MINUTE:-0}
+    restart: always
+
+  postgres:
+    image: pgvector/pgvector:pg18
+    container_name: memo_postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - memos_pgdata:/var/lib/postgresql
+  tei:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-arm64-latest
+    container_name: memo_tei
+    ports:
+      - "8080:80"
+    command: --model-id sentence-transformers/all-MiniLM-L6-v2
+    restart: always
+
+volumes:
+  memos_pgdata:
