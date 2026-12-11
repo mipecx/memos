@@ -8,9 +8,9 @@ import (
 )
 
 type summaryPayload struct {
-	DailySummary        string         `json:"daily_summary"`
-	NewFacts            map[string]any `json:"new_facts"`
-	TechnicalDecisions  map[string]any `json:"technical_decisions"`
+	DailySummary       string         `json:"daily_summary"`
+	NewFacts           map[string]any `json:"new_facts"`
+	TechnicalDecisions map[string]any `json:"technical_decisions"`
 }
 
 // IndexSummaryFacts parses a daily summary JSON and saves key facts into episodes.

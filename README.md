@@ -1,5 +1,7 @@
 # memos
 
+[![CI](https://github.com/mipecx/memos/actions/workflows/ci.yml/badge.svg)](https://github.com/mipecx/memos/actions/workflows/ci.yml)
+
 A personal AI assistant with long-term memory. Runs as a terminal application (TUI) and talks to an LLM (Gemini or OpenAI).
 
 ## Features
@@ -51,3 +53,11 @@ go run ./cmd/bot
 | `/recall` | Find relevant memories |
 | `/summarize_day` | Summarize today's log |
 | `Ctrl+C` | Exit |
+
+## Tests
+
+```bash
+go test -race ./...
+```
+
+The PostgreSQL + pgvector and TEI integration tests are skipped by default. To run them, set `MEMOS_INTEGRATION=1` together with the `DB_*`, `ENCRYPTION_KEY` and `TEI_URL` variables from `.env`. CI runs the pgvector test against a `pgvector/pgvector` service container.

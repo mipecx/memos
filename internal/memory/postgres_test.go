@@ -13,6 +13,9 @@ import (
 )
 
 func TestPostgresStore_Integration(t *testing.T) {
+	if os.Getenv("MEMOS_INTEGRATION") == "" {
+		t.Skip("set MEMOS_INTEGRATION=1 and the DB_* variables to run against PostgreSQL with pgvector")
+	}
 	ctx := context.Background()
 
 	_ = godotenv.Load("../../.env")

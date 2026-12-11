@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        run: test -z "$(gofmt -l . | tee /dev/stderr)"
+      - run: go vet ./...
+      - uses: golangci/golangci-lint-action@v8
+        with:
+          version: v2.15.0
+
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: memos
+          POSTGRES_PASSWORD: memos
+          POSTGRES_DB: memos_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U memos -d memos_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Runs the pgvector integration test. The TEI test stays skipped: it needs an embedding model server.
+      MEMOS_INTEGRATION: "1"
+      DB_USER: memos
+      DB_PASSWORD: memos
+      DB_NAME: memos_test
+      DB_HOST: localhost
+      DB_PORT: "5432"
+      ENCRYPTION_KEY: ci-test-key-0123456789abcdef0123
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go build ./...
+      - run: go test -race -count=1 ./...

@@ -2,6 +2,7 @@ package memory
 
 import (
 	"context"
+	"os"
 	"testing"
 )
 
@@ -11,7 +12,11 @@ import (
 // It performs a live request to the specified endpoint to ensure that the
 // client can successfully retrieve an embedding vector for a given input string.
 func TestTeiClient_GetEmbedding_Integration(t *testing.T) {
-	client := NewTeiClient("http://127.0.0.1:8080")
+	teiURL := os.Getenv("TEI_URL")
+	if os.Getenv("MEMOS_INTEGRATION") == "" || teiURL == "" {
+		t.Skip("set MEMOS_INTEGRATION=1 and TEI_URL to run against a text-embeddings-inference server")
+	}
+	client := NewTeiClient(teiURL)
 	ctx := context.Background()
 
 	text := "Testing vector generation for our memory system"
@@ -28,4 +33,3 @@ func TestTeiClient_GetEmbedding_Integration(t *testing.T) {
 
 	t.Logf("Success! Vector received. First 3 coordinates: %v", embedding[:3])
 }
-

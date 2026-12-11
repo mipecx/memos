@@ -54,4 +54,3 @@ func Decrypt(key, ciphertext []byte) ([]byte, error) {
 
 	return gcm.Open(nil, nonce, encryptedMessage, nil)
 }
-
